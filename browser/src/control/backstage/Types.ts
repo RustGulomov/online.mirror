@@ -89,7 +89,12 @@ interface ExportSections {
 	downloadAs: ExportOptionItem[];
 }
 
-type CloudProviderKind = 'nextcloud' | 'opencloud' | 'seafile' | 'other';
+type CloudProviderKind =
+	| 'vaulterix'
+	| 'nextcloud'
+	| 'opencloud'
+	| 'seafile'
+	| 'other';
 
 interface CloudProvider {
 	id: string;

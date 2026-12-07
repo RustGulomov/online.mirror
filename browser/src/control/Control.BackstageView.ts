@@ -458,10 +458,21 @@ class BackstageView extends window.L.Class {
 	private renderOpenView(): void {
 		this.setActiveTab('backstage-open');
 		this.clearContent();
+		const providers = this.getRegisteredCloudProviders();
+		const vaulterixProviders = providers.filter((p) => p.kind === 'vaulterix');
+		const otherProviders = providers.filter((p) => p.kind !== 'vaulterix');
 		this.contentArea.appendChild(
 			BackstageTemplates.openView({
 				onOpenLocal: () => this.executeOpen(),
-				cloudTiles: this.getRegisteredCloudProviders().map((p) => ({
+				vaulterixTiles: vaulterixProviders.map((p) => ({
+					id: p.id,
+					typeName: this.getCloudProviderDisplayName(p.kind),
+					iconName: this.getCloudProviderIcon(p.kind),
+					userName: p.name,
+					onClick: () => this.openCloudProvider(p),
+					onEdit: () => this.showAddCloudDialog(p),
+				})),
+				otherTiles: otherProviders.map((p) => ({
 					id: p.id,
 					typeName: this.getCloudProviderDisplayName(p.kind),
 					iconName: this.getCloudProviderIcon(p.kind),
@@ -485,7 +496,7 @@ class BackstageView extends window.L.Class {
 		this.mountDialog((close) =>
 			BackstageTemplates.addCloudDialog({
 				isEdit: !!provider,
-				initialKind: provider?.kind ?? 'nextcloud',
+				initialKind: provider?.kind ?? 'vaulterix',
 				initialDomain: provider?.url ?? '',
 				initialName: provider?.name ?? '',
 				onCancel: close,
@@ -558,6 +569,7 @@ class BackstageView extends window.L.Class {
 			const parsed = JSON.parse(raw);
 			if (!Array.isArray(parsed)) return [];
 			const validKinds: CloudProviderKind[] = [
+				'vaulterix',
 				'nextcloud',
 				'opencloud',
 				'seafile',
@@ -636,6 +648,8 @@ class BackstageView extends window.L.Class {
 
 	private getCloudProviderDisplayName(kind: CloudProviderKind): string {
 		switch (kind) {
+			case 'vaulterix':
+				return 'Vaulterix';
 			case 'nextcloud':
 				return 'Nextcloud';
 			case 'opencloud':
@@ -649,6 +663,8 @@ class BackstageView extends window.L.Class {
 
 	private getCloudProviderIcon(kind: CloudProviderKind): string {
 		switch (kind) {
+			case 'vaulterix':
+				return 'vaulterix.svg';
 			case 'nextcloud':
 				return 'nextcloud.svg';
 			case 'opencloud':
