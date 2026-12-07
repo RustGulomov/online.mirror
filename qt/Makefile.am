@@ -63,6 +63,7 @@ cmake_list= \
             ../kit/KitWebSocket.cpp \
             ../net/FakeSocket.cpp \
             ../net/Socket.cpp \
+            ../kit/stego/StegoStub.cpp \
             ../wsd/AIChatSession.cpp \
             ../wsd/AIUtil.cpp \
             ../wsd/ClientSession.cpp \

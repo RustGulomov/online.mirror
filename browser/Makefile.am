@@ -197,7 +197,8 @@ BACKSTAGE_SVG_NAMES = \
 	cloud-providers/nextcloud.svg \
 	cloud-providers/opencloud.svg \
 	cloud-providers/seafile.svg \
-	cloud-providers/generic.svg
+	cloud-providers/generic.svg \
+	cloud-providers/vaulterix.svg
 
 BACKSTAGE_SVGS = $(addprefix $(icons_dir)/,$(BACKSTAGE_SVG_NAMES))
 

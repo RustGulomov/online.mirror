@@ -313,6 +313,7 @@ namespace BackstageTemplates {
     labelledBy?: string,
   ): { element: HTMLElement; getValue: () => CloudProviderKind } {
     const kinds: { value: CloudProviderKind; label: string }[] = [
+      { value: 'vaulterix', label: _('Vaulterix') },
       { value: 'nextcloud', label: _('Nextcloud') },
       { value: 'opencloud', label: _('OpenCloud') },
       { value: 'seafile', label: _('Seafile') },
@@ -461,6 +462,8 @@ namespace BackstageTemplates {
 
   function iconForKind(kind: CloudProviderKind): string {
     switch (kind) {
+      case 'vaulterix':
+        return 'vaulterix.svg';
       case 'nextcloud':
         return 'nextcloud.svg';
       case 'opencloud':

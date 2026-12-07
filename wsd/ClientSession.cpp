@@ -2605,12 +2605,16 @@ bool ClientSession::filterMessage(const std::string& message) const
     {
         // Copying/pasting *within* the document is fine,
         // so keep .uno:Copy and .uno:Paste, but exporting is not.
+        bool hideRepair = false;
+#if !MOBILEAPP
+        hideRepair = _wopiFileInfo->getHideRepairOption();
+#endif
         if (_wopiFileInfo && _wopiFileInfo->getDisableCopy())
         {
             allowed = false;
             LOG_WRN("WOPI host has disabled copying from the document");
         }
-        else if (_wopiFileInfo->getHideRepairOption() && tokens.equals(0, "uno") &&
+        else if (hideRepair && tokens.equals(0, "uno") &&
                 (tokens.equals(1, ".uno:Undo") || tokens.equals(1, ".uno:Redo")))
         {
             if (const auto bracePos = message.find('{'); bracePos != std::string::npos)

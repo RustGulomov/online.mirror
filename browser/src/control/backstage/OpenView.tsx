@@ -31,11 +31,47 @@ namespace BackstageTemplates {
 
   export interface OpenViewProps {
     onOpenLocal: () => void;
-    cloudTiles: CloudTileData[];
+    vaulterixTiles: CloudTileData[];
+    otherTiles: CloudTileData[];
     onAddCloudClick: () => void;
   }
 
   export function openView(props: OpenViewProps): HTMLElement {
+    let otherExpanded = false;
+    const otherTilesEl =
+      props.otherTiles.length > 0 ? (
+        <div class="backstage-open-other-accordion">
+          <button
+            type="button"
+            class="backstage-open-other-toggle"
+            aria-expanded="false"
+            aria-controls="backstage-open-other-tiles"
+            onClick={() => {
+              otherExpanded = !otherExpanded;
+              const btn = document.querySelector(
+                '.backstage-open-other-toggle',
+              ) as HTMLButtonElement | null;
+              const tiles = document.getElementById(
+                'backstage-open-other-tiles',
+              );
+              if (btn && tiles) {
+                btn.setAttribute('aria-expanded', String(otherExpanded));
+                tiles.hidden = !otherExpanded;
+              }
+            }}
+          >
+            {_('Other')}
+          </button>
+          <div
+            id="backstage-open-other-tiles"
+            class="backstage-open-other-tiles"
+            hidden
+          >
+            {props.otherTiles.map(cloudProviderTile)}
+          </div>
+        </div>
+      ) : null;
+
     return (
       <>
         {sectionHeader(
@@ -53,8 +89,9 @@ namespace BackstageTemplates {
             role="separator"
             aria-orientation="vertical"
           />
-          {props.cloudTiles.map(cloudProviderTile)}
+          {props.vaulterixTiles.map(cloudProviderTile)}
         </div>
+        {otherTilesEl}
         <div class="backstage-open-actions-row">
           <div class="backstage-open-actions-divider" />
           <button

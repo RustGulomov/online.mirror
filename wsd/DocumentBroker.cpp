@@ -1588,9 +1588,13 @@ DocumentBroker::updateSessionWithWopiInfo(const std::shared_ptr<ClientSession>& 
 
     // If print, export are disabled, order client to hide these options in the UI
     if (wopiFileInfo->getDisablePrint())
+#if !MOBILEAPP
         wopiFileInfo->setHidePrintOption(true);
+#endif
     if (wopiFileInfo->getDisableExport())
+#if !MOBILEAPP
         wopiFileInfo->setHideExportOption(true);
+#endif
 
     wopiInfo->set("BaseFileName", wopiStorage->getFileInfo().getFilename());
     if (wopiFileInfo->getBreadcrumbDocName().size())
@@ -1603,12 +1607,16 @@ DocumentBroker::updateSessionWithWopiInfo(const std::shared_ptr<ClientSession>& 
         wopiInfo->set("TemplateSource", templateSource);
 
     if (wopiFileInfo->getOwnerId() != userId)
+#if !MOBILEAPP
         wopiFileInfo->setHideRepairOption(true);
+#endif
 
+#if !MOBILEAPP
     wopiInfo->set("HidePrintOption", wopiFileInfo->getHidePrintOption());
     wopiInfo->set("HideSaveOption", wopiFileInfo->getHideSaveOption());
     wopiInfo->set("HideExportOption", wopiFileInfo->getHideExportOption());
     wopiInfo->set("HideRepairOption", wopiFileInfo->getHideRepairOption());
+#endif
     wopiInfo->set("DisablePrint", wopiFileInfo->getDisablePrint());
     wopiInfo->set("DisableExport", wopiFileInfo->getDisableExport());
     wopiInfo->set("DisableCopy", wopiFileInfo->getDisableCopy());
