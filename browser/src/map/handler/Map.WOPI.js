@@ -187,7 +187,10 @@ window.L.Map.WOPI = window.L.Handler.extend({
 		// Open in desktop app instead of browser when FileUrl is available.
 		// This allows WOPI documents to be opened directly in Collabora Office desktop
 		// without loading the browser editor. No frontend changes required.
-		if (this.FileUrl && !window.ThisIsAMobileApp) {
+		// Not inside the Qt/CODA webView: there window.location.href on an ms-*
+		// scheme does nothing useful, and the WOPI collab context is already
+		// handled by the native side.  Open via the bridge instead.
+		if (this.FileUrl && !window.ThisIsAMobileApp && !window.ThisIsTheQtApp) {
 			this._openInDesktopApp();
 		}
 
@@ -287,6 +290,16 @@ window.L.Map.WOPI = window.L.Handler.extend({
 		var encodedUrl = encodeURIComponent(this.FileUrl);
 		var officeUri = scheme + ':ofe|u|' + encodedUrl;
 		window.app.console.log('Opening in desktop app: ' + officeUri);
+
+		// Inside the Qt/CODA webView: window.location.href on an ms-*
+		// scheme does nothing useful.  Ask the native side to open the
+		// Office URI via QDesktopServices so the real desktop Collabora
+		// Office application launches instead of the browser view.
+		if (window.ThisIsTheQtApp && window.bridge) {
+			window.bridge.openInDesktopApp(officeUri);
+			return;
+		}
+
 		window.location.href = officeUri;
 	},
 
