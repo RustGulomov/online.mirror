@@ -291,12 +291,24 @@ window.L.Map.WOPI = window.L.Handler.extend({
 		var officeUri = scheme + ':ofe|u|' + encodedUrl;
 		window.app.console.log('Opening in desktop app: ' + officeUri);
 
+<<<<<<< HEAD
 		// Inside the Qt/CODA webView: window.location.href on an ms-*
 		// scheme does nothing useful.  Ask the native side to open the
 		// Office URI via QDesktopServices so the real desktop Collabora
 		// Office application launches instead of the browser view.
 		if (window.ThisIsTheQtApp && window.bridge) {
 			window.bridge.openInDesktopApp(officeUri);
+=======
+		// Inside the Qt/CODA webView: download the document and launch
+		// the native Collabora Office with the local file, passing WOPI
+		// context (wopiSrc, accessToken, coolServer) so the collab
+		// WebSocket can be established against the server.
+		if (window.ThisIsTheQtApp && window.bridge) {
+			var wopiSrc = window.coolParams ? window.coolParams.get('WOPISrc') : '';
+			var accessToken = window.accessToken || '';
+			var coolServer = window.location.origin || '';
+			window.bridge.openInDesktopApp(this.FileUrl, wopiSrc, accessToken, coolServer);
+>>>>>>> 63dc7a5f8995 (VLT-6112: fix desktop app opening for WOPI remote document)
 			return;
 		}
 
