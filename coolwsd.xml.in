@@ -295,8 +295,8 @@
     </user_interface>
 
     <view_mode desc="View mode settings">
-        <!-- Example: "docx|xlsx|pptx|doc|xls|ppt|docm|xlsm|pptm|dot|xlt|pot|dotx|dotm|xltx|xltm|potx|potm|ppsx" -->
-        <file_extensions desc="List of file extensions that should be opened in view mode by default." type="string" default=""></file_extensions>
+        <!-- Office documents opened in View-only mode in the browser; editing is delegated to the desktop app. -->
+        <file_extensions desc="List of file extensions that should be opened in view mode by default." type="string">docx|xlsx|pptx|doc|xls|ppt|docm|xlsm|pptm|odt|ods|odp|dot|xlt|pot|dotx|dotm|xltx|xltm|potx|potm|ppsx</file_extensions>
     </view_mode>
 
     <storage desc="Backend storage">
