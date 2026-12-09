@@ -455,6 +455,12 @@ void Bridge::saveCompleted()
     finishSave();
 }
 
+void Bridge::openInDesktopApp(const QString& officeUri)
+{
+    LOG_INF("Open in desktop app: " << officeUri.toStdString());
+    QDesktopServices::openUrl(QUrl(officeUri));
+}
+
 void Bridge::promptSaveLocation(std::function<void(const std::string&, const std::string&)> callback)
 {
     // Prompt user to pick a save location and format

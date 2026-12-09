@@ -49,6 +49,7 @@ window.L.Map.WOPI = window.L.Handler.extend({
 	UserCanWrite: false,
 	DisablePresentation: false,
 	PresentationLeader: '',
+	FileUrl: '',
 
 	_appLoadedConditions: {
 		docloaded: false,
@@ -181,6 +182,17 @@ window.L.Map.WOPI = window.L.Handler.extend({
 		this.DisablePresentation = wopiInfo['DisablePresentation'];
 		this.PresentationLeader = wopiInfo['PresentationLeader'];
 		this.CommentAvatarUrl = wopiInfo['CommentAvatarUrl'];
+		this.FileUrl = wopiInfo['FileUrl'] || '';
+
+		// Open in desktop app instead of browser when FileUrl is available.
+		// This allows WOPI documents to be opened directly in Collabora Office desktop
+		// without loading the browser editor. No frontend changes required.
+		// Not inside the Qt/CODA webView: there window.location.href on an ms-*
+		// scheme does nothing useful, and the WOPI collab context is already
+		// handled by the native side.  Open via the bridge instead.
+		if (this.FileUrl && !window.ThisIsAMobileApp && !window.ThisIsTheQtApp) {
+			this._openInDesktopApp();
+		}
 
 		if (this.UserCanWrite && !app.isReadOnly()) // There are 2 places that set the file permissions, WOPI and URI. Don't change permission if URI doesn't allow.
 			app.setPermission('edit');
@@ -248,6 +260,47 @@ window.L.Map.WOPI = window.L.Handler.extend({
 			this.BreadcrumbDocName = newName;
 		this.BaseFileName = newName;
 		this._updateDocumentTitle();
+	},
+
+	// Open the document in the desktop Collabora Office application
+	// using an Office URI scheme (e.g. ms-word:ofe|u|<url>).
+	_openInDesktopApp: function() {
+		if (!this.FileUrl) {
+			window.app.console.error('Open in desktop app: no FileUrl available');
+			return;
+		}
+
+		var docType = this._map.getDocType();
+		var scheme;
+		switch (docType) {
+			case 'text':
+				scheme = 'ms-word';
+				break;
+			case 'spreadsheet':
+				scheme = 'ms-excel';
+				break;
+			case 'presentation':
+				scheme = 'ms-powerpoint';
+				break;
+			default:
+				scheme = 'vnd.libreoffice.command';
+				break;
+		}
+
+		var encodedUrl = encodeURIComponent(this.FileUrl);
+		var officeUri = scheme + ':ofe|u|' + encodedUrl;
+		window.app.console.log('Opening in desktop app: ' + officeUri);
+
+		// Inside the Qt/CODA webView: window.location.href on an ms-*
+		// scheme does nothing useful.  Ask the native side to open the
+		// Office URI via QDesktopServices so the real desktop Collabora
+		// Office application launches instead of the browser view.
+		if (window.ThisIsTheQtApp && window.bridge) {
+			window.bridge.openInDesktopApp(officeUri);
+			return;
+		}
+
+		window.location.href = officeUri;
 	},
 
 	sendFrameReady: function() {
@@ -701,6 +754,9 @@ window.L.Map.WOPI = window.L.Handler.extend({
 		}
 		else if (msg.MessageId === 'Action_Close') {
 			this._map.remove();
+		}
+		else if (msg.MessageId === 'Open_In_Desktop_App') {
+			this._openInDesktopApp();
 		}
 		else if (msg.MessageId === 'Action_Fullscreen') {
 			app.util.toggleFullScreen();
