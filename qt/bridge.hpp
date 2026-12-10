@@ -207,13 +207,6 @@ public slots: // called from JavaScript
     /// _saveInFlight and runs any pending _onSaveComplete callback
     /// (e.g. a deferred window-close).
     void saveCompleted();
-
-    /// Open the document in the native desktop Collabora Office
-    /// application using an Office URI scheme
-    /// (e.g. ms-word:ofe|u|<url>).  Called from the page-JS when
-    /// running inside the Qt/CODA webView, where window.location.href
-    /// on an ms-* scheme cannot launch the native app.
-    void openInDesktopApp(const QString& officeUri);
 };
 
 namespace coda

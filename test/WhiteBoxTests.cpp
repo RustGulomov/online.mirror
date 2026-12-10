@@ -744,21 +744,13 @@ void WhiteBoxTests::testAnonymization()
     static const std::string filename = "filename.ext";
     static const std::string filenameTestx = "testx (6).odt";
     static const std::string path = "/path/to/filename.ext";
-
-#if ENABLE_DEBUG
-    static const std::string accessTokenParam =
-        "access_token=Hn0zttjbwkvGWb5BHbDa5ArgTykJAyBl";
-#else
-    static const std::string accessTokenParam = "access_token=***";
-#endif
-
     static const std::string plainUrl
         = "http://localhost/owncloud/index.php/apps/richdocuments/wopi/files/"
-          "736_ocgdpzbkm39u?" + accessTokenParam + "&access_token_ttl=0&"
+          "736_ocgdpzbkm39u?access_token=Hn0zttjbwkvGWb5BHbDa5ArgTykJAyBl&access_token_ttl=0&"
           "permission=edit";
     static const std::string fileUrl = "http://localhost/owncloud/index.php/apps/richdocuments/"
                                        "wopi/files/736_ocgdpzbkm39u/"
-                                       "secret.odt?" + accessTokenParam + "&"
+                                       "secret.odt?access_token=Hn0zttjbwkvGWb5BHbDa5ArgTykJAyBl&"
                                        "access_token_ttl=0&permission=edit";
 
     std::uint64_t anonymizationSalt = 1111111111182589933;
@@ -768,12 +760,12 @@ void WhiteBoxTests::testAnonymization()
     LOK_ASSERT_EQUAL_STR("#1#8f8d95bd2a202d00#.odt", Anonymizer::anonymizeUrl(filenameTestx));
     LOK_ASSERT_EQUAL_STR("/path/to/#2#5c872b2d82ecc8a0#.ext", Anonymizer::anonymizeUrl(path));
     LOK_ASSERT_EQUAL_STR("http://localhost/owncloud/index.php/apps/richdocuments/wopi/files/"
-                         "#3#22c6f0caad277666#?" + accessTokenParam + "&"
+                         "#3#22c6f0caad277666#?access_token=Hn0zttjbwkvGWb5BHbDa5ArgTykJAyBl&"
                          "access_token_ttl=0&permission=edit",
                          Anonymizer::anonymizeUrl(plainUrl));
     LOK_ASSERT_EQUAL_STR(
         "http://localhost/owncloud/index.php/apps/richdocuments/wopi/files/736_ocgdpzbkm39u/"
-        "#4#294f0dfb18f6a80b#.odt?" + accessTokenParam + "&access_token_ttl=0&"
+        "#4#294f0dfb18f6a80b#.odt?access_token=Hn0zttjbwkvGWb5BHbDa5ArgTykJAyBl&access_token_ttl=0&"
         "permission=edit",
         Anonymizer::anonymizeUrl(fileUrl));
 
