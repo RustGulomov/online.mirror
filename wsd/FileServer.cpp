@@ -602,6 +602,9 @@ bool FileServerRequestHandler::handleRequest(const HTTPRequest& request,
 
         if (endPoint == "adminIntegratorSettings.html")
         {
+            if (!COOLWSD::AdminEnabled)
+                throw Poco::FileAccessDeniedException("Admin console disabled");
+
             preprocessIntegratorAdminFile(request, response, requestDetails, message, socket);
             return true;
         }
@@ -614,6 +617,9 @@ bool FileServerRequestHandler::handleRequest(const HTTPRequest& request,
                 endPoint == "adminClusterOverview.html" ||
                 endPoint == "adminClusterOverviewAbout.html")
             {
+                if (!COOLWSD::AdminEnabled)
+                    throw Poco::FileAccessDeniedException("Admin console disabled");
+
                 preprocessAdminFile(request, response, requestDetails, socket);
                 return true;
             }
