@@ -460,10 +460,111 @@ void Bridge::saveCompleted()
     finishSave();
 }
 
-void Bridge::openInDesktopApp(const QString& officeUri)
+void Bridge::openInDesktopApp(const QString& fileUrl,
+                              const QString& wopiSrc,
+                              const QString& accessToken,
+                              const QString& coolServer)
 {
-    LOG_INF("Open in desktop app: " << officeUri.toStdString());
-    QDesktopServices::openUrl(QUrl(officeUri));
+    LOG_INF("Open in desktop app: " << fileUrl.toStdString()
+           << " wopiSrc=" << wopiSrc.toStdString()
+           << " coolServer=" << coolServer.toStdString());
+
+    if (fileUrl.isEmpty())
+    {
+        LOG_ERR("Open in desktop app: no fileUrl available");
+        return;
+    }
+
+    Poco::URI uri(fileUrl.toStdString());
+
+    // Add access_token as query parameter if not already present
+    std::string query = uri.getQuery();
+    if (!accessToken.isEmpty() && query.find("access_token") == std::string::npos)
+    {
+        if (!query.empty())
+            query += "&";
+        query += "access_token=" + accessToken.toStdString();
+        uri.setQuery(query);
+    }
+
+    // Determine scheme, host, port
+    std::string scheme = uri.getScheme();
+    std::string host = uri.getHost();
+    int port = uri.getPort();
+    if (port == 0)
+        port = (scheme == "https") ? 443 : 80;
+
+    std::string pathAndQuery = uri.getPathAndQuery();
+    if (pathAndQuery.empty())
+        pathAndQuery = "/";
+
+    // Create HTTP(S) session and download the document
+    std::unique_ptr<Poco::Net::HTTPClientSession> session;
+    if (scheme == "https")
+        session.reset(new Poco::Net::HTTPSClientSession(host, port));
+    else
+        session.reset(new Poco::Net::HTTPClientSession(host, port));
+
+    Poco::Net::HTTPRequest request(Poco::Net::HTTPRequest::HTTP_GET,
+                                   pathAndQuery, Poco::Net::HTTPRequest::HTTP_1_1);
+
+    if (!accessToken.isEmpty())
+        request.set("Authorization", "Bearer " + accessToken.toStdString());
+
+    Poco::Net::HTTPResponse response;
+    session->sendRequest(request);
+    std::istream& responseStream = session->receiveResponse(response);
+
+    if (response.getStatus() != Poco::Net::HTTPResponse::HTTP_OK)
+    {
+        LOG_ERR("Failed to download document from " << fileUrl.toStdString()
+               << ": HTTP " << response.getStatus() << " " << response.getReason());
+        return;
+    }
+
+    // Save to a temporary file
+    Poco::Path path(uri.getPath());
+    QString fileExt = QString::fromStdString(path.getExtension());
+    if (fileExt.isEmpty())
+        fileExt = "bin";
+
+    QTemporaryFile tempFile(QDir::tempPath() + "/collabora_XXXXXX." + fileExt);
+    if (!tempFile.open())
+    {
+        LOG_ERR("Cannot create temp file for document download");
+        return;
+    }
+
+    QFile outFile(tempFile.fileName());
+    if (!outFile.open(QIODevice::WriteOnly))
+    {
+        LOG_ERR("Cannot open temp file for writing: " << tempFile.fileName().toStdString());
+        return;
+    }
+
+    char buf[8192];
+    std::streamsize n;
+    while ((n = responseStream.readsome(buf, sizeof(buf))) > 0)
+        outFile.write(buf, static_cast<int>(n));
+    outFile.close();
+
+    QString tempPath = tempFile.fileName();
+    tempFile.setAutoRemove(false); // keep until collaboraoffice exits
+
+    // Launch native Collabora Office with the downloaded file
+    QStringList args;
+    args << tempPath;
+
+    bool started = QProcess::startDetached("collaboraoffice", args);
+
+    if (!started)
+    {
+        LOG_ERR("Failed to launch collaboraoffice for " << tempPath.toStdString());
+    }
+    else
+    {
+        LOG_INF("Launched collaboraoffice with " << tempPath.toStdString());
+    }
 }
 
 void Bridge::promptSaveLocation(std::function<void(const std::string&, const std::string&)> callback)

@@ -209,11 +209,16 @@ public slots: // called from JavaScript
     void saveCompleted();
 
     /// Open the document in the native desktop Collabora Office
-    /// application using an Office URI scheme
-    /// (e.g. ms-word:ofe|u|<url>).  Called from the page-JS when
-    /// running inside the Qt/CODA webView, where window.location.href
-    /// on an ms-* scheme cannot launch the native app.
-    void openInDesktopApp(const QString& officeUri);
+    /// application.  Downloads the document from @fileUrl using
+    /// @accessToken for authentication, saves it to a temp file and
+    /// launches collaboraoffice with it.  @wopiSrc and @coolServer are
+    /// the WOPI connection parameters needed for collaborative-editing
+    /// WebSocket.  Called from the page-JS when running inside the
+    /// Qt/CODA webView.
+    void openInDesktopApp(const QString& fileUrl,
+                          const QString& wopiSrc,
+                          const QString& accessToken,
+                          const QString& coolServer);
 };
 
 namespace coda
