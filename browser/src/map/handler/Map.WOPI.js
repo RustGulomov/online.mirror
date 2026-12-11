@@ -49,6 +49,7 @@ window.L.Map.WOPI = window.L.Handler.extend({
 	UserCanWrite: false,
 	DisablePresentation: false,
 	PresentationLeader: '',
+	FileUrl: '',
 
 	_appLoadedConditions: {
 		docloaded: false,
@@ -181,6 +182,17 @@ window.L.Map.WOPI = window.L.Handler.extend({
 		this.DisablePresentation = wopiInfo['DisablePresentation'];
 		this.PresentationLeader = wopiInfo['PresentationLeader'];
 		this.CommentAvatarUrl = wopiInfo['CommentAvatarUrl'];
+		this.FileUrl = wopiInfo['FileUrl'] || '';
+
+		// Open in desktop app instead of browser when FileUrl is available.
+		// This allows WOPI documents to be opened directly in Collabora Office desktop
+		// without loading the browser editor. No frontend changes required.
+		// Not inside the Qt/CODA webView: there window.location.href on an ms-*
+		// scheme does nothing useful, and the WOPI collab context is already
+		// handled by the native side.  Open via the bridge instead.
+		if (this.FileUrl && !window.ThisIsAMobileApp && !window.ThisIsTheQtApp) {
+			this._openInDesktopApp();
+		}
 
 		if (this.UserCanWrite && !app.isReadOnly()) // There are 2 places that set the file permissions, WOPI and URI. Don't change permission if URI doesn't allow.
 			app.setPermission('edit');
@@ -279,12 +291,15 @@ window.L.Map.WOPI = window.L.Handler.extend({
 		var officeUri = scheme + ':ofe|u|' + encodedUrl;
 		window.app.console.log('Opening in desktop app: ' + officeUri);
 
-		// Inside the Qt/CODA webView: window.location.href on an ms-*
-		// scheme does nothing useful.  Ask the native side to open the
-		// Office URI via QDesktopServices so the real desktop Collabora
-		// Office application launches instead of the browser view.
+		// Inside the Qt/CODA webView: download the document and launch
+		// the native Collabora Office with the local file, passing WOPI
+		// context (wopiSrc, accessToken, coolServer) so the collab
+		// WebSocket can be established against the server.
 		if (window.ThisIsTheQtApp && window.bridge) {
-			window.bridge.openInDesktopApp(officeUri);
+			var wopiSrc = window.coolParams ? window.coolParams.get('WOPISrc') : '';
+			var accessToken = window.accessToken || '';
+			var coolServer = window.location.origin || '';
+			window.bridge.openInDesktopApp(this.FileUrl, wopiSrc, accessToken, coolServer);
 			return;
 		}
 
@@ -742,6 +757,9 @@ window.L.Map.WOPI = window.L.Handler.extend({
 		}
 		else if (msg.MessageId === 'Action_Close') {
 			this._map.remove();
+		}
+		else if (msg.MessageId === 'Open_In_Desktop_App') {
+			this._openInDesktopApp();
 		}
 		else if (msg.MessageId === 'Action_Fullscreen') {
 			app.util.toggleFullScreen();

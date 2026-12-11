@@ -32,6 +32,10 @@
 #include <common/StringVector.hpp>
 #include <Poco/Path.h>
 #include <Poco/URI.h>
+#include <Poco/Net/HTTPClientSession.h>
+#include <Poco/Net/HTTPSClientSession.h>
+#include <Poco/Net/HTTPRequest.h>
+#include <Poco/Net/HTTPResponse.h>
 
 #include <cstdlib>
 #include <map>
@@ -53,6 +57,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QString>
+#include <QProcess>
 #include <QTemporaryFile>
 #include <QTimer>
 #include <QUrl>
@@ -453,6 +458,12 @@ QString Bridge::readLocalDocBytes()
 void Bridge::saveCompleted()
 {
     finishSave();
+}
+
+void Bridge::openInDesktopApp(const QString& officeUri)
+{
+    LOG_INF("Open in desktop app: " << officeUri.toStdString());
+    QDesktopServices::openUrl(QUrl(officeUri));
 }
 
 void Bridge::promptSaveLocation(std::function<void(const std::string&, const std::string&)> callback)
