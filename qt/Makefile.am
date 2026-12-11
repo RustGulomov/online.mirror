@@ -22,7 +22,7 @@ endif
 # liblibpng.a / libzstd.a (system shared libraries in the Flatpak and Snap
 # builds).  The static libpng pulls in zlib symbols, so it must precede
 # $(ZLIB_LIBS) on the link line for the linker to resolve them.
-AM_LDFLAGS = -pthread ${QT6_LIBS} -ldl ${PNG_LIBS} $(ZSTD_LIBS) $(POCO_LIBS) -lPocoNetSSL -lPocoCrypto $(ZLIB_LIBS)
+AM_LDFLAGS = -pthread ${QT6_LIBS} -ldl ${PNG_LIBS} $(ZSTD_LIBS) $(POCO_LIBS) -lPocoNetSSL -lPocoCrypto -lcrypto $(ZLIB_LIBS)
 
 # Android's CMakefile list re-worked:
 
